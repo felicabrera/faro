@@ -4,7 +4,7 @@ go 1.26.11
 
 require (
 	github.com/transparency-dev/tessera v1.0.4
-	golang.org/x/mod v0.42.0
+	golang.org/x/mod v0.43.0
 )
 
 require (
