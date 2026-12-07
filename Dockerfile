@@ -13,8 +13,17 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 
+# The build has no .git (the deploy copies the source without it and
+# .dockerignore excludes it), so the toolchain cannot stamp the commit. The
+# deploy passes github.sha instead and it is linked into internal/version, which
+# discards anything that is not a full commit hash. Declared after the module
+# download so a new commit does not invalidate the dependency cache.
+ARG VCS_REVISION=""
+
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -o /out/faro-log ./cmd/faro-log
+RUN CGO_ENABLED=0 go build -trimpath \
+      -ldflags "-X github.com/felicabrera/faro/internal/version.revision=${VCS_REVISION}" \
+      -o /out/faro-log ./cmd/faro-log
 
 # The final stage has no shell to create FARO_STORAGE_DIR at startup, and a
 # named Docker volume mounts as root-owned by default, which the nonroot user
