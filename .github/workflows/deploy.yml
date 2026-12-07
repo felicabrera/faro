@@ -57,6 +57,8 @@ jobs:
           FARO_CORS_ORIGIN: ${{ secrets.FARO_CORS_ORIGIN }}
           NEXT_PUBLIC_FARO_URL: ${{ secrets.NEXT_PUBLIC_FARO_URL }}
           PROJECT_NAME: ${{ secrets.PROJECT_NAME }}
+          # The commit being built, linked into faro-log and shown by /health.
+          VCS_REVISION: ${{ github.sha }}
         run: |
           # Written with umask 077 so the signing key is never readable by
           # other users on the host.
