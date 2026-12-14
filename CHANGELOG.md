@@ -45,8 +45,10 @@ First versioned release: what `main` runs in production on 2026-12-14.
   [#24](https://github.com/felicabrera/faro/pull/24)).
 - Security policy, code owners and Dependabot
   ([#1](https://github.com/felicabrera/faro/pull/1),
-  [#5](https://github.com/felicabrera/faro/pull/5)), and the AGPL-3.0 license
-  ([#6](https://github.com/felicabrera/faro/pull/6)).
+  [#5](https://github.com/felicabrera/faro/pull/5)).
+- Source-available, audit-only, non-commercial license (see `LICENSE`), which
+  replaced the AGPL-3.0 license added in
+  [#6](https://github.com/felicabrera/faro/pull/6).
 
 ### Changed
 
