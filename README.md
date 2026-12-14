@@ -137,6 +137,15 @@ web/                 # explorador público (Next.js, exportación estática)
   servidor y lo dice explícitamente en la página. La verificación en el navegador es el
   próximo paso.
 
+## Versiones
+
+Versionado semántico. La versión vive en `internal/version/VERSION` y sube en cada
+promoción de `development` a `main`, junto con su entrada en
+[`CHANGELOG.md`](CHANGELOG.md) y la `version` de `web/package.json`; cada versión
+publicada tiene su tag (`v0.1.0`) y su Release en GitHub. `/health` (`/api/health` en
+producción) devuelve la versión y el commit que corre. Mientras estemos en 0.x, una
+funcionalidad nueva sube el número del medio y un arreglo, el último.
+
 ## Seguridad
 
 Ver [`SECURITY.md`](SECURITY.md). Para reportar una vulnerabilidad, usar el canal de
