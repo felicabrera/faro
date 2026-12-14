@@ -1,6 +1,6 @@
 module github.com/felicabrera/faro
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/transparency-dev/tessera v1.0.4

@@ -1,18 +1,22 @@
-# FARO (development branch): faro-test.felicabrera.com
-# / proxies to the faro-web-test container (10.10.10.20:28093), the static
-# audit explorer; /api/ proxies to the faro-log-test container
-# (10.10.10.20:28091), the transparency log.
+# FARO vhost template, one per environment: faro.felicabrera.com (main) and
+# faro-test.felicabrera.com (development).
+# / proxies to the faro-web container, the static audit explorer; /api/
+# proxies to the faro-log container, the transparency log.
 # TLS: felicabrera.com wildcard certificate.
 #
-# This file is the source of truth: the deploy workflow copies it to the
-# host, installs it at /etc/nginx/sites-available/faro-test.felicabrera.com.conf,
-# symlinks it into sites-enabled, runs `nginx -t`, and reloads nginx only when
-# that passes. Change the vhost here, not on the host.
+# The deploy workflow fills the placeholders before copying the result to the
+# edge host: @DOMAIN@ with the environment's domain, @LOG_UPSTREAM@ and
+# @WEB_UPSTREAM@ with the apps host address and the environment's log and web
+# ports. Those values come from secrets, so the internal topology stays out of
+# this public repository. The edge host installs the result at
+# /etc/nginx/sites-available/<domain>.conf, symlinks it into sites-enabled,
+# runs `nginx -t`, and reloads nginx only when that passes. Change the vhost
+# here, not on the host.
 
 server {
     listen 80;
     listen [::]:80;
-    server_name faro-test.felicabrera.com;
+    server_name @DOMAIN@;
 
     return 301 https://$host$request_uri;
 }
@@ -20,7 +24,7 @@ server {
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name faro-test.felicabrera.com;
+    server_name @DOMAIN@;
 
     modsecurity on;
     modsecurity_rules_file /etc/nginx/modsec/main.conf;
@@ -39,7 +43,7 @@ server {
     add_header Referrer-Policy           "no-referrer" always;
 
     location /api/ {
-        proxy_pass         http://10.10.10.20:28091/;
+        proxy_pass         http://@LOG_UPSTREAM@/;
         proxy_http_version 1.1;
 
         proxy_set_header   Host              $host;
@@ -63,13 +67,13 @@ server {
     }
 
     location = /api/health {
-        proxy_pass       http://10.10.10.20:28091/health;
+        proxy_pass       http://@LOG_UPSTREAM@/health;
         access_log       off;
         proxy_set_header Host $host;
     }
 
     location / {
-        proxy_pass         http://10.10.10.20:28093;
+        proxy_pass         http://@WEB_UPSTREAM@;
         proxy_http_version 1.1;
         proxy_set_header   Host              $host;
         proxy_set_header   X-Real-IP         $remote_addr;
@@ -79,6 +83,6 @@ server {
 
     server_tokens off;
 
-    access_log /var/log/nginx/faro-test.felicabrera.com.access.log;
-    error_log  /var/log/nginx/faro-test.felicabrera.com.error.log warn;
+    access_log /var/log/nginx/@DOMAIN@.access.log;
+    error_log  /var/log/nginx/@DOMAIN@.error.log warn;
 }

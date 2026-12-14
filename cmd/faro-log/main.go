@@ -158,8 +158,10 @@ func routes(cfg *config.Config, lg *farolog.Log, logger *slog.Logger) http.Handl
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		if _, err := fmt.Fprintf(w, `{"status":"ok","origin":%q,"build":%q}`+"\n",
-			lg.Origin, version.Read().String()); err != nil {
+		// Public, not String: the response leaves the host, and the Go version
+		// would tell anyone which standard-library vulnerabilities apply.
+		if _, err := fmt.Fprintf(w, `{"status":"ok","origin":%q,"version":%q}`+"\n",
+			lg.Origin, version.Read().Public()); err != nil {
 			logger.ErrorContext(r.Context(), "writing health response", "error", err)
 		}
 	})
