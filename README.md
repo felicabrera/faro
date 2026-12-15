@@ -142,9 +142,9 @@ web/                 # explorador público (Next.js, exportación estática)
 Versionado semántico. La versión vive en `internal/version/VERSION` y sube en cada
 promoción de `development` a `main`, junto con su entrada en
 [`CHANGELOG.md`](CHANGELOG.md) y la `version` de `web/package.json`. Cuando la
-promoción entra a `main`, el workflow `Release` crea el tag (`v0.1.0`) sobre ese commit
+promoción entra a `main`, el workflow `Release` crea el tag `vX.Y.Z` de esa versión sobre ese commit
 y el Release en GitHub con la sección de esa versión del CHANGELOG; si la versión no
-tiene sección, falla en vez de publicar un Release vacío. `/health` (`/api/health` en
+tiene sección, falla en vez de publicar un Release vacío. El `v0.1.0`, lo que había en producción al empezar a versionar, lo publica el mismo workflow una sola vez. `/health` (`/api/health` en
 producción) devuelve la versión y el commit que corre. Mientras estemos en 0.x, una
 funcionalidad nueva sube el número del medio y un arreglo, el último.
 
