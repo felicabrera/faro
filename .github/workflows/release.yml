@@ -6,11 +6,15 @@ name: Release
 #
 # Push to main: releases the version in internal/version/VERSION on the pushed
 # commit, with that version's section of CHANGELOG.md as notes, unless its
-# Release already exists (a promotion without a bump does nothing).
+# Release already exists (a promotion without a bump does nothing). The tag is
+# created on the commit and the Release is published with --verify-tag; if the
+# tag is moved meanwhile, the Release is deleted and the run fails.
 #
 # Push to development: back-fills v0.1.0 on the commit of main that was in
 # production when versioning started. Once that Release exists the step does
-# nothing, so it publishes it exactly once.
+# nothing, so it publishes it exactly once. If the v0.1.0 tag exists without a
+# Release, the back-fill is taken as withdrawn and the step does nothing:
+# deleting the Release and keeping the tag withdraws it.
 on:
   push:
     branches: [main, development]
