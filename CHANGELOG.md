@@ -18,7 +18,8 @@ of `web/package.json` and `web/package-lock.json`; the test suite checks it.
 - Semantic versioning: the release version in `internal/version/VERSION`,
   embedded at build time, and this changelog ([#69](https://github.com/felicabrera/faro/pull/69)).
 - `Release` workflow: when a version reaches `main`, it tags the commit and publishes
-  a GitHub Release with that version's section of this changelog
+  a GitHub Release with that version's section of this changelog; the first push to
+  `main` also back-fills v0.1.0
   ([#69](https://github.com/felicabrera/faro/pull/69)).
 
 ### Changed
