@@ -160,8 +160,9 @@ func routes(cfg *config.Config, lg *farolog.Log, logger *slog.Logger) http.Handl
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		// Public, not String: the response leaves the host, and the Go version
 		// would tell anyone which standard-library vulnerabilities apply.
-		if _, err := fmt.Fprintf(w, `{"status":"ok","origin":%q,"version":%q}`+"\n",
-			lg.Origin, version.Read().Public()); err != nil {
+		build := version.Read()
+		if _, err := fmt.Fprintf(w, `{"status":"ok","origin":%q,"version":%q,"commit":%q}`+"\n",
+			lg.Origin, build.Version, build.Public()); err != nil {
 			logger.ErrorContext(r.Context(), "writing health response", "error", err)
 		}
 	})

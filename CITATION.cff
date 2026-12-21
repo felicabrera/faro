@@ -14,7 +14,7 @@ authors:
     affiliation: Universidad Católica del Uruguay
 repository-code: "https://github.com/felicabrera/faro"
 license-url: "https://github.com/felicabrera/faro/blob/main/LICENSE"
-version: "0.1.0"
+version: "0.2.0"
 keywords:
   - transparency log
   - append-only log
