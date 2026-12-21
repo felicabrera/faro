@@ -13,6 +13,8 @@ of `web/package.json` and `web/package-lock.json`; the test suite checks it.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Added
 
 - Semantic versioning: the release version in `internal/version/VERSION`,
@@ -26,6 +28,14 @@ of `web/package.json` and `web/package-lock.json`; the test suite checks it.
 
 - `/health` returns the release in `version` and the short commit in `commit`;
   the commit used to be in `version` ([#69](https://github.com/felicabrera/faro/pull/69)).
+- zizmor also uploads its code scanning results from pull requests, tied to the
+  pull request's head commit
+  ([#72](https://github.com/felicabrera/faro/pull/72),
+  [#73](https://github.com/felicabrera/faro/pull/73)).
+- Explorer packages (Next.js 16.5.1 and `eslint-config-next`) and CI actions
+  updated by Dependabot
+  ([#70](https://github.com/felicabrera/faro/pull/70),
+  [#71](https://github.com/felicabrera/faro/pull/71)).
 
 ## [0.1.0] - 2026-12-14
 
@@ -121,5 +131,6 @@ First versioned release: what `main` runs in production on 2026-12-14.
 - Go 1.26.12 for GO-2026-7052
   ([#66](https://github.com/felicabrera/faro/pull/66)).
 
-[Unreleased]: https://github.com/felicabrera/faro/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/felicabrera/faro/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/felicabrera/faro/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/felicabrera/faro/releases/tag/v0.1.0
