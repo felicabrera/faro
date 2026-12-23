@@ -838,7 +838,7 @@ func TestReleaseScriptDeletesTheReleaseWhenItCannotBeTurnedBackIntoADraft(t *tes
 		t.Fatal("release.sh succeeded, want a failure")
 	}
 	assertUnpublishTriesThenDelete(t, calls, 1)
-	if !strings.Contains(out, "nor turn its Release back into a draft; the Release was deleted and the tag kept") {
+	if !strings.Contains(out, "Could not verify v"+mainVersion+" after publishing; the Release was deleted and the tag kept") {
 		t.Fatalf("output = %q, want the error about the deleted Release", out)
 	}
 }
@@ -862,7 +862,7 @@ func TestReleaseScriptReportsAReleaseItCouldNotUnpublishNorDelete(t *testing.T) 
 		t.Fatal("release.sh succeeded, want a failure")
 	}
 	assertUnpublishTriesThenDelete(t, calls, 3)
-	if !strings.Contains(out, "nor turn its Release back into a draft or delete it: it is still public") {
+	if !strings.Contains(out, "the Release could be neither turned back into a draft nor deleted: it may still be public") {
 		t.Fatalf("output = %q, want the error about the Release that is still public", out)
 	}
 }
@@ -897,6 +897,57 @@ func TestReleaseScriptBackfillLatestCheckFailureDoesNotBlockMain(t *testing.T) {
 	}
 	if !strings.Contains(out, "Could not check that v0.1.0 is in main; the back-fill pass leaves the latest as it is") {
 		t.Fatalf("output = %q, want the warning of the back-fill pass", out)
+	}
+}
+
+// With no pass of the version of main after it (VERSION is the back-filled
+// version), the failed check in the back-fill pass stops the script.
+func TestReleaseScriptBackfillLatestCheckFailureFailsWithoutAMainPass(t *testing.T) {
+	var out string
+	ok, _ := runReleaseScript(t, scriptRun{versionFile: versionFile(t, "0.1.0\n"), fail: "compare/v0.1.0...main", output: &out})
+	if ok {
+		t.Fatal("release.sh succeeded, want a failure")
+	}
+	if !strings.Contains(out, "Could not check that v0.1.0 is in main.") {
+		t.Fatalf("output = %q, want the error, since no pass follows", out)
+	}
+}
+
+// A tag that moved after publishing whose Release cannot be deleted: the Release
+// is turned back into a draft instead, so it does not stay public.
+func TestReleaseScriptUnpublishesWhenTheMovedTagReleaseCannotBeDeleted(t *testing.T) {
+	var out string
+	ok, calls := runReleaseScript(t, scriptRun{releases: "v0.1.0", tags: backfillTag, movedAfterPublish: otherCommit, failAfterPublish: "DELETE", output: &out})
+	if ok {
+		t.Fatal("release.sh succeeded, want a failure")
+	}
+	if n := len(withPrefix(calls, "api -X DELETE repos/owner/repo/releases/4242")); n != 3 {
+		t.Fatalf("gh calls = %q, want three tries to delete releases/4242", calls)
+	}
+	if n := len(withPrefix(calls, "api -X PATCH repos/owner/repo/releases/4242 -F draft=true")); n != 1 {
+		t.Fatalf("gh calls = %q, want the Release turned back into a draft after the failed deletes", calls)
+	}
+	if !strings.Contains(out, "does not point at "+pushedCommit+" after publishing; the Release was turned back into a draft") {
+		t.Fatalf("output = %q, want the error about the Release turned back into a draft", out)
+	}
+}
+
+// A publish that fails may have been applied: the Release is deleted by id and
+// the script fails without checking the tag or touching Latest.
+func TestReleaseScriptDeletesTheReleaseWhenPublishingFails(t *testing.T) {
+	var out string
+	ok, calls := runReleaseScript(t, scriptRun{releases: "v0.1.0", tags: backfillTag, fail: "draft=false", output: &out})
+	if ok {
+		t.Fatal("release.sh succeeded, want a failure")
+	}
+	if n := len(withPrefix(calls, "api -X DELETE repos/owner/repo/releases/4242")); n != 1 {
+		t.Fatalf("gh calls = %q, want the Release deleted by id", calls)
+	}
+	if e := withPrefix(calls, "release edit v"+mainVersion+" "); len(e) != 0 {
+		t.Fatalf("gh calls = %q, want no release edit of v%s", calls, mainVersion)
+	}
+	if !strings.Contains(out, "Could not publish v"+mainVersion+"; the Release was deleted and the tag kept") {
+		t.Fatalf("output = %q, want the error about the failed publish", out)
 	}
 }
 
