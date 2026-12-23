@@ -40,9 +40,9 @@ que FARO pueda auditarse por separado.
 | `cmd/faro-verify` | CLI: `version`, `keygen` |
 | `web/` | Explorador: muestra el checkpoint actual |
 
-Pendiente, en orden de trabajo: subcomandos de verificación (`checkpoint`, `inclusion`,
-`consistency`, `monitor`), verificación en el navegador, testigos independientes
-(C2SP tlog-witness) y autenticación del camino de escritura.
+Los subcomandos de verificación (`checkpoint`, `inclusion`, `consistency`, `monitor`), la
+verificación en el navegador, los testigos independientes (C2SP tlog-witness) y la
+autenticación del camino de escritura todavía no están disponibles.
 
 ## Por qué Tessera y no un Merkle propio
 
@@ -134,8 +134,7 @@ web/                 # explorador público (Next.js, exportación estática)
   auditoría multipartita en una propiedad del protocolo en lugar de un acuerdo
   institucional; está previsto y no implementado.
 - **El explorador todavía no verifica.** Muestra el checkpoint tal como lo devolvió el
-  servidor y lo dice explícitamente en la página. La verificación en el navegador es el
-  próximo paso.
+  servidor y lo dice explícitamente en la página.
 
 ## Versiones
 

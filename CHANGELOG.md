@@ -13,6 +13,11 @@ of `web/package.json` and `web/package-lock.json`; the test suite checks it.
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation and issue templates revised
+  ([#79](https://github.com/felicabrera/faro/pull/79)).
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
