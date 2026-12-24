@@ -72,6 +72,15 @@ if [ "$1" = api ]; then
       case "$*" in *"$f"*) echo "HTTP 502: Bad Gateway" >&2; exit 1 ;; esac
     done
   fi
+  # FAKE_DELETE_LOST: the first delete is applied but its answer is lost, so the
+  # ones after it find no Release.
+  case " $* " in *" DELETE "*)
+    if [ -n "$FAKE_DELETE_LOST" ]; then
+      if [ "$(grep -c '^api -X DELETE ' "$GH_LOG")" = 1 ]; then echo "HTTP 502: Bad Gateway" >&2; exit 1; fi
+      echo "gh: Not Found (HTTP 404)" >&2; exit 1
+    fi
+    ;;
+  esac
   # Deleting a Release by id, or publishing the draft (PATCH).
   case " $* " in *" DELETE "* | *" PATCH "*) exit 0 ;; esac
   # Creating the draft Release answers its id (--jq .id).
@@ -187,6 +196,9 @@ type scriptRun struct {
 	// draftState is what GitHub answers for the draft field of a Release read by
 	// id; empty means true.
 	draftState string
+	// deleteLost makes the first delete fail with a lost answer and the next
+	// ones answer 404.
+	deleteLost string
 	// viewError makes the Release lookup fail with this message; latest is the
 	// tag GitHub has as the latest Release before the script changes anything.
 	viewError, latest string
@@ -263,6 +275,7 @@ func runReleaseScript(t *testing.T, r scriptRun) (bool, []string) {
 		"FAKE_OFFMAIN="+r.offMain,
 		"FAKE_FAIL_AFTER_PUBLISH="+r.failAfterPublish,
 		"FAKE_DRAFT_STATE="+r.draftState,
+		"FAKE_DELETE_LOST="+r.deleteLost,
 		"FAKE_RELEASES="+r.releases,
 		"FAKE_RELEASES_AFTER="+r.releasesAfter,
 		"FAKE_TAGS="+r.tags,
@@ -929,6 +942,25 @@ func TestReleaseScriptUnpublishesWhenTheMovedTagReleaseCannotBeDeleted(t *testin
 	}
 	if !strings.Contains(out, "does not point at "+pushedCommit+" after publishing; the Release was turned back into a draft") {
 		t.Fatalf("output = %q, want the error about the Release turned back into a draft", out)
+	}
+}
+
+// A delete whose answer is lost is tried again, and the 404 of that retry counts
+// as deleted: the Release is not turned into a draft nor reported as public.
+func TestReleaseScriptCountsARepeatedDeleteAnswering404AsDone(t *testing.T) {
+	var out string
+	ok, calls := runReleaseScript(t, scriptRun{releases: "v0.1.0", tags: backfillTag, movedAfterPublish: otherCommit, deleteLost: "1", output: &out})
+	if ok {
+		t.Fatal("release.sh succeeded, want a failure")
+	}
+	if n := len(withPrefix(calls, "api -X DELETE repos/owner/repo/releases/4242")); n != 2 {
+		t.Fatalf("gh calls = %q, want two tries to delete releases/4242", calls)
+	}
+	if n := len(withPrefix(calls, "api -X PATCH repos/owner/repo/releases/4242 -F draft=true")); n != 0 {
+		t.Fatalf("gh calls = %q, want no draft fallback for a Release that is gone", calls)
+	}
+	if !strings.Contains(out, "does not point at "+pushedCommit+" after publishing; the Release was deleted and the tag kept") {
+		t.Fatalf("output = %q, want the error about the deleted Release", out)
 	}
 }
 

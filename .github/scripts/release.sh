@@ -52,7 +52,8 @@
 #     run completes it. For the back-fill the next push completes it as well; for
 #     the version of main it does not, because the tag names a commit other than
 #     the pushed one and the run fails on purpose.
-#   - a draft was left: any draft with a vMAJOR.MINOR.PATCH tag stops the run.
+#   - a draft was left: any draft with a vMAJOR.MINOR.PATCH tag stops the run
+#     (except the one of a withdrawn back-fill).
 #     The safe way out is to delete it and rerun the original run, which checks
 #     the tag again; publish it by hand only after checking that its tag names
 #     the commit of that Release: BACKFILL_COMMIT for the back-fill, the pushed
@@ -64,7 +65,8 @@
 # one unless it is withdrawn and the one of VERSION, are looked up before the
 # first pass): it has to be published or
 # deleted by hand. Any draft with a vMAJOR.MINOR.PATCH tag is an error too, even
-# of another version, so no old draft stays forgotten. If VERSION is the back-filled version, the back-fill is that
+# of another version, so no old draft stays forgotten (the draft of a withdrawn
+# back-fill is the one exception). If VERSION is the back-filled version, the back-fill is that
 # release and the second step is skipped; if the back-fill is withdrawn, it is an
 # error.
 #
@@ -343,7 +345,8 @@ release() {
 # "draft" turns it back into a draft (when nothing says it is wrong, so it can be
 # checked by hand), "delete" deletes it (when it is wrong, or its state is not
 # known). The other way is the fallback. A draft counts only once GitHub shows it
-# as a draft. Each way gets up to three tries.
+# as a draft, and a delete answered with HTTP 404 counts as done. Each way gets
+# up to three tries.
 try_draft() {
   local state
   for _ in 1 2 3; do
@@ -355,10 +358,17 @@ try_draft() {
   return 1
 }
 try_delete() {
+  local out
   for _ in 1 2 3; do
-    if gh api -X DELETE "repos/$REPO/releases/$1" > /dev/null; then
+    if out="$(gh api -X DELETE "repos/$REPO/releases/$1" 2>&1)"; then
       return 0
     fi
+    # A 404 means the Release is already gone: an earlier try deleted it and
+    # its answer was lost.
+    case "$out" in
+      *"HTTP 404"*) return 0 ;;
+    esac
+    printf '%s\n' "$out" >&2
   done
   return 1
 }
