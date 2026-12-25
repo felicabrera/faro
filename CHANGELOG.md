@@ -18,6 +18,13 @@ of `web/package.json` and `web/package-lock.json`; the test suite checks it.
 - Documentation and issue templates revised
   ([#79](https://github.com/felicabrera/faro/pull/79)).
 
+### Fixed
+
+- `Release` workflow: when a delete is retried after its answer was lost, the
+  HTTP 404 of the retry counts as deleted, instead of reporting a Release that
+  may still be public
+  ([#80](https://github.com/felicabrera/faro/pull/80)).
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
