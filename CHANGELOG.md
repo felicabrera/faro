@@ -17,6 +17,10 @@ of `web/package.json` and `web/package-lock.json`; the test suite checks it.
 
 - Documentation and issue templates revised
   ([#79](https://github.com/felicabrera/faro/pull/79)).
+- CodeQL runs from its own `codeql.yml` workflow instead of default setup, which
+  never analyzed Dependabot pull requests, and Dependabot groups
+  `github/codeql-action` so its parts are updated together
+  ([#86](https://github.com/felicabrera/faro/pull/86)).
 
 ### Fixed
 
