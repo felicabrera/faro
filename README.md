@@ -40,9 +40,9 @@ que FARO pueda auditarse por separado.
 | `cmd/faro-verify` | CLI: `version`, `keygen` |
 | `web/` | Explorador: muestra el checkpoint actual |
 
-Pendiente, en orden de trabajo: subcomandos de verificación (`checkpoint`, `inclusion`,
-`consistency`, `monitor`), verificación en el navegador, testigos independientes
-(C2SP tlog-witness) y autenticación del camino de escritura.
+Los subcomandos de verificación (`checkpoint`, `inclusion`, `consistency`, `monitor`), la
+verificación en el navegador, los testigos independientes (C2SP tlog-witness) y la
+autenticación del camino de escritura todavía no están disponibles.
 
 ## Por qué Tessera y no un Merkle propio
 
@@ -134,8 +134,7 @@ web/                 # explorador público (Next.js, exportación estática)
   auditoría multipartita en una propiedad del protocolo en lugar de un acuerdo
   institucional; está previsto y no implementado.
 - **El explorador todavía no verifica.** Muestra el checkpoint tal como lo devolvió el
-  servidor y lo dice explícitamente en la página. La verificación en el navegador es el
-  próximo paso.
+  servidor y lo dice explícitamente en la página.
 
 ## Versiones
 
@@ -144,7 +143,7 @@ promoción de `development` a `main`, junto con su entrada en
 [`CHANGELOG.md`](CHANGELOG.md) y la `version` de `web/package.json`. Cuando la
 promoción entra a `main`, el workflow `Release` crea el tag `vX.Y.Z` de esa versión sobre ese commit
 y el Release en GitHub con la sección de esa versión del CHANGELOG; si la versión no
-tiene sección, falla en vez de publicar un Release vacío. El `v0.1.0`, lo que había en producción al empezar a versionar, lo publica el mismo workflow en el primer push a `main`, antes de la versión de ese push, y una sola vez; si se borra su Release y se deja el tag, queda retirado. `development` no publica releases. `/health` (`/api/health` en
+tiene sección, falla en vez de publicar un Release vacío. El `v0.1.0`, lo que había en producción al empezar a versionar, lo publica el mismo workflow en el primer push a `main`, antes de la versión de ese push, y una sola vez; si una publicación se interrumpe y queda el tag sin Release, el siguiente push la completa sobre ese tag. Si `VERSION` es igual a `BACKFILL_VERSION`, el workflow etiqueta `BACKFILL_COMMIT` y no el commit de ese push, así que ese tag no identifica el commit del push. Si una corrida se corta con el tag creado y sin Release, reintentar esa misma corrida la completa; al back-fill también lo completa el push siguiente, a la versión de `main` no. Si quedó un borrador, cualquier borrador con tag `vX.Y.Z` frena la corrida (salvo el del back-fill retirado): lo seguro es borrarlo y reintentar la corrida original, que vuelve a verificar el tag; publicarlo a mano solo vale después de comprobar que su tag apunta al commit de ese Release: `BACKFILL_COMMIT` para el back-fill y el commit del push para la versión de `main` (el error de la corrida lo dice). Para retirar el back-fill se pone `BACKFILL_WITHDRAWN: "true"` en `release.yml` (`BACKFILL_VERSION` y `BACKFILL_COMMIT` siguen definidos); con el back-fill retirado, un `VERSION` igual a `BACKFILL_VERSION` es un error, porque esa versión quedó retirada. Retirarlo no borra un Release `v0.1.0` que ya esté publicado: ese se borra a mano, conservando el tag. `development` no publica releases. `/health` (`/api/health` en
 producción) devuelve la versión y el commit que corre. Mientras estemos en 0.x, una
 funcionalidad nueva sube el número del medio y un arreglo, el último.
 
