@@ -13,6 +13,15 @@ of `web/package.json` and `web/package-lock.json`; the test suite checks it.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-28
+
+### Changed
+
+- CodeQL runs from its own `codeql.yml` workflow instead of default setup, which
+  never analyzed Dependabot pull requests, and Dependabot groups
+  `github/codeql-action` so its parts are updated together
+  ([#86](https://github.com/felicabrera/faro/pull/86)).
+
 ## [0.2.1] - 2026-12-28
 
 ### Changed
@@ -145,7 +154,8 @@ First versioned release: what `main` runs in production on 2026-12-14.
 - Go 1.26.12 for GO-2026-7052
   ([#66](https://github.com/felicabrera/faro/pull/66)).
 
-[Unreleased]: https://github.com/felicabrera/faro/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/felicabrera/faro/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/felicabrera/faro/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/felicabrera/faro/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/felicabrera/faro/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/felicabrera/faro/releases/tag/v0.1.0
