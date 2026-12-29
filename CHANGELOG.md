@@ -21,6 +21,10 @@ of `web/package.json` and `web/package-lock.json`; the test suite checks it.
   never analyzed Dependabot pull requests, and Dependabot groups
   `github/codeql-action` so its parts are updated together
   ([#86](https://github.com/felicabrera/faro/pull/86)).
+- The explorer's dependencies are installed with `npm ci --ignore-scripts` in
+  `web/Dockerfile` and in the Next.js CI workflow, so that no package runs a
+  script while it installs
+  ([#88](https://github.com/felicabrera/faro/pull/88)).
 
 ### Fixed
 
