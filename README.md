@@ -37,10 +37,10 @@ que FARO pueda auditarse por separado.
 |---|---|
 | `cmd/faro-log` | Servicio operativo: `POST /add`, API tlog-tiles, checkpoints firmados |
 | `internal/log` | Configuración del appender Tessera sobre el driver POSIX |
-| `cmd/faro-verify` | CLI: `version`, `keygen` |
+| `cmd/faro-verify` | CLI: `version`, `keygen`, `checkpoint` |
 | `web/` | Explorador: muestra el checkpoint actual |
 
-Los subcomandos de verificación (`checkpoint`, `inclusion`, `consistency`, `monitor`), la
+Los subcomandos `inclusion`, `consistency` y `monitor`, la
 verificación en el navegador, los testigos independientes (C2SP tlog-witness) y la
 autenticación del camino de escritura todavía no están disponibles.
 
@@ -77,16 +77,18 @@ $ export FARO_SIGNING_KEY='PRIVATE+KEY+faro.local/dev+...'
 $ export FARO_CORS_ORIGIN=http://localhost:3000
 $ ./bin/faro-log
 
-# 3. En otra terminal: agregar entradas y leer el checkpoint.
+# 3. En otra terminal: agregar entradas y verificar el checkpoint con la clave pública del paso 1.
 $ curl -X POST --data-binary 'hola' localhost:2025/add
 0
-$ curl localhost:2025/checkpoint
-faro.local/dev
-1
-7wRDNzWQ3aSAKuUCUQ0MDbFOhFPYxLp5nJUXHTEy0Cg=
-
-— faro.local/dev ...
+$ export FARO_VERIFIER_KEY='faro.local/dev+...'
+$ ./bin/faro-verify checkpoint --log-url http://localhost:2025 --key "$FARO_VERIFIER_KEY"
+OK origin=faro.local/dev size=1 root=7wRDNzWQ3aSAKuUCUQ0MDbFOhFPYxLp5nJUXHTEy0Cg=
 ```
+
+`FARO_VERIFIER_KEY` contiene la clave **pública** de verificación de un canal confiable.
+El comando fija el origen al nombre de esa clave y comprueba la firma y el formato del
+checkpoint. Para el entorno de pruebas, usá `--log-url https://faro-test.felicabrera.com/api`
+con la clave pública correspondiente.
 
 Y el explorador:
 
@@ -122,6 +124,7 @@ cmd/faro-log/        # servicio del log: POST /add + API tlog-tiles
 cmd/faro-verify/     # CLI pública de auditoría
 internal/log/        # configuración del appender Tessera (driver POSIX)
 internal/config/     # configuración por entorno
+internal/verify/     # verificación y lectura de checkpoints firmados
 internal/version/    # información de build estampada por el toolchain
 web/                 # explorador público (Next.js, exportación estática)
 ```
