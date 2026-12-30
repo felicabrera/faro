@@ -9,9 +9,8 @@
 // afternoon and satisfy themselves that it verifies what it says it verifies,
 // which argues against a CLI framework and against clever abstractions.
 //
-// Today it carries `version` and `keygen`. The verification subcommands
-// (`checkpoint`, `inclusion`, `consistency`, `monitor`) arrive with the log
-// integration; the note key handling they need is already here.
+// The checkpoint command verifies the log's signed tree head. The version and
+// keygen commands report build information and generate signing identities.
 package main
 
 import (
@@ -24,12 +23,13 @@ var commands = map[string]struct {
 	summary string
 	run     func(args []string) error
 }{
-	"version": {"print build information", runVersion},
-	"keygen":  {"generate a checkpoint signing key pair", runKeygen},
+	"version":    {"print build information", runVersion},
+	"keygen":     {"generate a checkpoint signing key pair", runKeygen},
+	"checkpoint": {"verify the log's signed checkpoint", func(args []string) error { return runCheckpoint(args, os.Stdout) }},
 }
 
 // order fixes the help listing, since map iteration is randomised.
-var order = []string{"version", "keygen"}
+var order = []string{"version", "keygen", "checkpoint"}
 
 func main() {
 	flag.Usage = usage
